@@ -1,0 +1,43 @@
+# Azure DevOps pipeline for formatting, initializing, validating, and planning an environment.
+trigger:
+  branches:
+    include:
+      - main
+
+parameters:
+  - name: environment
+    displayName: Environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - test
+      - prod
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  TF_IN_AUTOMATION: "true"
+
+steps:
+  - checkout: self
+
+  - task: TerraformInstaller@1
+    inputs:
+      terraformVersion: "1.8.5"
+
+  - script: terraform fmt -check -recursive
+    displayName: Terraform fmt
+
+  - script: terraform init -backend-config="key=${{ parameters.environment }}.tfstate"
+    workingDirectory: environments/${{ parameters.environment }}
+    displayName: Terraform init
+
+  - script: terraform validate
+    workingDirectory: environments/${{ parameters.environment }}
+    displayName: Terraform validate
+
+  - script: terraform plan -out=tfplan
+    workingDirectory: environments/${{ parameters.environment }}
+    displayName: Terraform plan

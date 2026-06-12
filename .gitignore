@@ -1,0 +1,9 @@
+# Keeps local Terraform runtime files and state artifacts out of source control.
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars.json
+tfplan
+*.tfplan
